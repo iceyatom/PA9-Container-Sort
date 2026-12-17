@@ -1,4 +1,4 @@
-package com.iceyatom.containersort.client.sort;
+package com.iceyatom.simplesort.client.sort;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;

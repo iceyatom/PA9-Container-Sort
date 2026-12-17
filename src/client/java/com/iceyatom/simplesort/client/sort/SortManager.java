@@ -1,4 +1,4 @@
-package com.iceyatom.containersort.client.sort;
+package com.iceyatom.simplesort.client.sort;
 
 import java.text.Collator;
 import java.util.ArrayList;
@@ -8,10 +8,10 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.iceyatom.containersort.client.config.ContainerSortConfig;
-import com.iceyatom.containersort.client.config.SortMode;
-import com.iceyatom.containersort.client.sort.ContainerSortHelper.Plan;
-import com.iceyatom.containersort.client.sort.ContainerSortHelper.StackInfo;
+import com.iceyatom.simplesort.client.config.SimpleSortConfig;
+import com.iceyatom.simplesort.client.config.SortMode;
+import com.iceyatom.simplesort.client.sort.SimpleSortHelper.Plan;
+import com.iceyatom.simplesort.client.sort.SimpleSortHelper.StackInfo;
 
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -26,7 +26,7 @@ import net.minecraft.world.item.ItemStack;
  * pure planner, and starts the {@link SortExecutor}.
  */
 public final class SortManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger("containersort");
+	private static final Logger LOGGER = LoggerFactory.getLogger("simplesort");
 	/** Vanilla handler layout: the player's 27 inventory + 9 hotbar slots come last. */
 	private static final int PLAYER_SLOTS = 36;
 
@@ -68,7 +68,7 @@ public final class SortManager {
 
 	/** Whether the sort trigger (button or keybind) applies to this screen right now. */
 	public static boolean canSort(Screen screen) {
-		ContainerSortConfig cfg = ContainerSortConfig.get();
+		SimpleSortConfig cfg = SimpleSortConfig.get();
 		if (!cfg.enabled || !isSupportedScreen(screen)) {
 			return false;
 		}
@@ -80,7 +80,7 @@ public final class SortManager {
 
 	/** Plans and begins a sort of the container shown by the given screen (FR-03). */
 	public static void trySort(AbstractContainerScreen<?> screen) {
-		ContainerSortConfig cfg = ContainerSortConfig.get();
+		SimpleSortConfig cfg = SimpleSortConfig.get();
 		if (!canSort(screen)) {
 			return;
 		}
@@ -88,15 +88,15 @@ public final class SortManager {
 		try {
 			int n = containerSlotCount(menu);
 			List<StackInfo> state = readContainer(menu, n);
-			Plan plan = ContainerSortHelper.computeSortPlan(
+			Plan plan = SimpleSortHelper.computeSortPlan(
 					state, cfg.mergePartialStacks, comparatorFor(cfg.sortMode));
 			if (plan == null) {
-				LOGGER.warn("[ContainerSort] No safe sort plan exists for this container (it may be completely full); leaving it untouched");
+				LOGGER.warn("[SimpleSort] No safe sort plan exists for this container (it may be completely full); leaving it untouched");
 				return;
 			}
 			if (plan.clicks().isEmpty()) {
 				if (cfg.debugLogging) {
-					LOGGER.info("[ContainerSort] Container already sorted; nothing to do");
+					LOGGER.info("[SimpleSort] Container already sorted; nothing to do");
 				}
 				return;
 			}
@@ -108,12 +108,12 @@ public final class SortManager {
 				lastSnapshot = new Snapshot(menu.containerId, copies);
 			}
 			if (cfg.debugLogging) {
-				LOGGER.info("[ContainerSort] Planned {} clicks for {} container slots", plan.clicks().size(), n);
+				LOGGER.info("[SimpleSort] Planned {} clicks for {} container slots", plan.clicks().size(), n);
 			}
 			SortExecutor.start(menu, plan.clicks());
 		} catch (Exception e) {
 			// NFR-04: never let a planning error escape into the screen/input pipeline.
-			LOGGER.warn("[ContainerSort] Failed to plan sort; container left untouched", e);
+			LOGGER.warn("[SimpleSort] Failed to plan sort; container left untouched", e);
 		}
 	}
 
@@ -124,7 +124,7 @@ public final class SortManager {
 	 * @return a user-facing error, or {@code null} on success
 	 */
 	public static String tryUndo(Screen screen) {
-		if (!ContainerSortConfig.get().enableUndo) {
+		if (!SimpleSortConfig.get().enableUndo) {
 			return "Undo is disabled in the config";
 		}
 		if (!(screen instanceof AbstractContainerScreen<?> containerScreen) || !isSupportedScreen(screen)) {
@@ -151,7 +151,7 @@ public final class SortManager {
 			for (ItemStack stack : snapshot.stacks()) {
 				target.add(toStackInfo(stack));
 			}
-			Plan plan = ContainerSortHelper.computeRestorePlan(current, target);
+			Plan plan = SimpleSortHelper.computeRestorePlan(current, target);
 			if (plan == null) {
 				return "The container contents changed too much to undo";
 			}
@@ -159,7 +159,7 @@ public final class SortManager {
 			SortExecutor.start(menu, plan.clicks());
 			return null;
 		} catch (Exception e) {
-			LOGGER.warn("[ContainerSort] Failed to plan undo; container left untouched", e);
+			LOGGER.warn("[SimpleSort] Failed to plan undo; container left untouched", e);
 			return "Undo failed; see the log";
 		}
 	}

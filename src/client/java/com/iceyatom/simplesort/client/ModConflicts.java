@@ -1,21 +1,21 @@
-package com.iceyatom.containersort.client;
+package com.iceyatom.simplesort.client;
 
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.iceyatom.containersort.client.config.ContainerSortConfig;
+import com.iceyatom.simplesort.client.config.SimpleSortConfig;
 
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * Startup detection of other inventory-sorting mods (NFR-10). When one is present and
- * {@code respect_other_sort_mods} is enabled, ContainerSort suppresses its own button
+ * {@code respect_other_sort_mods} is enabled, Simple Sort suppresses its own button
  * (the keybind keeps working) to avoid a doubled-up UI.
  */
 public final class ModConflicts {
-	private static final Logger LOGGER = LoggerFactory.getLogger("containersort");
+	private static final Logger LOGGER = LoggerFactory.getLogger("simplesort");
 
 	/** Mod IDs known to add their own sort button/keybind to container screens. */
 	private static final List<String> KNOWN_SORT_MODS = List.of(
@@ -37,7 +37,7 @@ public final class ModConflicts {
 		for (String id : KNOWN_SORT_MODS) {
 			if (FabricLoader.getInstance().isModLoaded(id)) {
 				detectedMod = id;
-				LOGGER.info("[ContainerSort] Detected other sorting mod '{}'; the sort button will be hidden while respect_other_sort_mods is true", id);
+				LOGGER.info("[SimpleSort] Detected other sorting mod '{}'; the sort button will be hidden while respect_other_sort_mods is true", id);
 				return;
 			}
 		}
@@ -45,6 +45,6 @@ public final class ModConflicts {
 
 	/** True when the sort button should be suppressed because of a detected conflict. */
 	public static boolean buttonSuppressed() {
-		return detectedMod != null && ContainerSortConfig.get().respectOtherSortMods;
+		return detectedMod != null && SimpleSortConfig.get().respectOtherSortMods;
 	}
 }

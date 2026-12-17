@@ -1,4 +1,4 @@
-package com.iceyatom.containersort.client.config;
+package com.iceyatom.simplesort.client.config;
 
 /**
  * Controls the ordering applied after stacks are consolidated (FR-07/FR-08).

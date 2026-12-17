@@ -1,13 +1,13 @@
-package com.iceyatom.containersort.client.sort;
+package com.iceyatom.simplesort.client.sort;
 
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.iceyatom.containersort.client.config.ContainerSortConfig;
-import com.iceyatom.containersort.client.sort.ContainerSortHelper.Click;
-import com.iceyatom.containersort.client.sort.ContainerSortHelper.StackInfo;
+import com.iceyatom.simplesort.client.config.SimpleSortConfig;
+import com.iceyatom.simplesort.client.sort.SimpleSortHelper.Click;
+import com.iceyatom.simplesort.client.sort.SimpleSortHelper.StackInfo;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -27,7 +27,7 @@ import net.minecraft.world.item.ItemStack;
  * sequence is also aborted the moment the container screen closes (FR-18).
  */
 public final class SortExecutor {
-	private static final Logger LOGGER = LoggerFactory.getLogger("containersort");
+	private static final Logger LOGGER = LoggerFactory.getLogger("simplesort");
 	/** How long a reconciliation mismatch may persist before the sort is aborted. */
 	private static final long RECONCILE_TIMEOUT_MS = 1500;
 
@@ -59,8 +59,8 @@ public final class SortExecutor {
 			return;
 		}
 		active = new ActiveSort(menu, clicks);
-		if (ContainerSortConfig.get().debugLogging) {
-			LOGGER.info("[ContainerSort] Executing plan: {} clicks on container {}", clicks.size(), menu.containerId);
+		if (SimpleSortConfig.get().debugLogging) {
+			LOGGER.info("[SimpleSort] Executing plan: {} clicks on container {}", clicks.size(), menu.containerId);
 		}
 	}
 
@@ -74,7 +74,7 @@ public final class SortExecutor {
 	/** Aborts any in-flight sequence (screen closed, disconnect, config disable, ...). */
 	public static void abort(String reason) {
 		if (active != null) {
-			LOGGER.warn("[ContainerSort] Sort aborted after {}/{} clicks: {}",
+			LOGGER.warn("[SimpleSort] Sort aborted after {}/{} clicks: {}",
 					active.next, active.clicks.size(), reason);
 			active = null;
 		}
@@ -97,7 +97,7 @@ public final class SortExecutor {
 			return;
 		}
 		long now = System.currentTimeMillis();
-		int delay = ContainerSortConfig.get().clickDelayMs;
+		int delay = SimpleSortConfig.get().clickDelayMs;
 		// With a zero delay the whole remainder is sent this tick; otherwise one click
 		// is sent per tick once the throttle interval has elapsed.
 		while (sort.next < sort.clicks.size()) {
@@ -118,8 +118,8 @@ public final class SortExecutor {
 				return;
 			}
 		}
-		if (ContainerSortConfig.get().debugLogging) {
-			LOGGER.info("[ContainerSort] Plan complete: {} clicks sent", sort.clicks.size());
+		if (SimpleSortConfig.get().debugLogging) {
+			LOGGER.info("[SimpleSort] Plan complete: {} clicks sent", sort.clicks.size());
 		}
 		active = null;
 	}

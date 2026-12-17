@@ -7,7 +7,7 @@ version = project.mod_version
 group = project.maven_group
 
 base {
-	archivesName = "containersort-${project.minecraft_version}"
+	archivesName = project.archives_base_name
 }
 
 repositories {
@@ -22,7 +22,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"containersort" {
+		"simplesort" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
@@ -36,6 +36,23 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Unit tests for the pure-Java SimpleSortHelper click planner.
+	testImplementation platform("org.junit:junit-bom:5.11.4")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+// All mod code lives in the client source set; let the tests see it.
+sourceSets {
+	test {
+		compileClasspath += sourceSets.client.output
+		runtimeClasspath += sourceSets.client.output
+	}
+}
+
+test {
+	useJUnitPlatform()
 }
 
 processResources {
@@ -61,13 +78,20 @@ java {
 	targetCompatibility = JavaVersion.VERSION_25
 }
 
+// Matches the naming convention used by the other PA9 mods:
+// "<name> - <minecraft_version> - <mod_version>.jar", e.g. "simple-sort - 26.3 - 1.0.0.jar".
+def outputBaseName = "${project.archives_base_name} - ${project.minecraft_version} - ${project.mod_version}"
+
 jar {
-	def projectName = project.name
-	inputs.property "projectName", projectName
+	archiveFileName = "${outputBaseName}.jar"
 
 	from("LICENSE") {
-		rename { "${it}_$projectName"}
+		rename { "${it}_${project.archives_base_name}" }
 	}
+}
+
+sourcesJar {
+	archiveFileName = "${outputBaseName}-sources.jar"
 }
 
 // configure the maven publication

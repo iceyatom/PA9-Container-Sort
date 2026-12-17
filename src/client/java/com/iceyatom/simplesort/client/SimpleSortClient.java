@@ -1,11 +1,11 @@
-package com.iceyatom.containersort.client;
+package com.iceyatom.simplesort.client;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.iceyatom.containersort.client.config.ContainerSortConfig;
-import com.iceyatom.containersort.client.sort.SortExecutor;
-import com.iceyatom.containersort.client.sort.SortManager;
+import com.iceyatom.simplesort.client.config.SimpleSortConfig;
+import com.iceyatom.simplesort.client.sort.SortExecutor;
+import com.iceyatom.simplesort.client.sort.SortManager;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -22,23 +22,23 @@ import net.minecraft.network.chat.Component;
 
 /**
  * Client entrypoint: loads the config, registers the sort keybind (FR-05), the
- * {@code /containersort} client commands (FR-17/FR-20), and the tick driver that
+ * {@code /simplesort} client commands (FR-17/FR-20), and the tick driver that
  * executes planned click sequences. Entirely client-side — no server component
  * (NFR-09).
  */
-public class ContainerSortClient implements ClientModInitializer {
-	private static final Logger LOGGER = LoggerFactory.getLogger("containersort");
+public class SimpleSortClient implements ClientModInitializer {
+	private static final Logger LOGGER = LoggerFactory.getLogger("simplesort");
 
 	/** Sort trigger keybind; unbound by default, active only in supported screens (FR-05). */
 	public static KeyMapping sortKey;
 
 	@Override
 	public void onInitializeClient() {
-		ContainerSortConfig.load();
+		SimpleSortConfig.load();
 		ModConflicts.detect();
 
 		sortKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.containersort.sort", InputConstants.UNKNOWN.getValue(), KeyMapping.Category.INVENTORY));
+				"key.simplesort.sort", InputConstants.UNKNOWN.getValue(), KeyMapping.Category.INVENTORY));
 
 		// Drives in-flight click sequences and abort-on-close detection (FR-18, PKT-03).
 		ClientTickEvents.END_CLIENT_TICK.register(SortExecutor::tick);
@@ -58,15 +58,15 @@ public class ContainerSortClient implements ClientModInitializer {
 		});
 
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-			dispatcher.register(ClientCommands.literal("containersort")
+			dispatcher.register(ClientCommands.literal("simplesort")
 					.then(ClientCommands.literal("sort").executes(context -> {
 						Screen screen = context.getSource().getClient().gui.screen();
 						if (screen instanceof AbstractContainerScreen<?> containerScreen
 								&& SortManager.isSupportedScreen(screen)) {
 							SortManager.trySort(containerScreen);
-							context.getSource().sendFeedback(Component.translatable("containersort.message.sorting"));
+							context.getSource().sendFeedback(Component.translatable("simplesort.message.sorting"));
 						} else {
-							context.getSource().sendError(Component.translatable("containersort.message.no_container"));
+							context.getSource().sendError(Component.translatable("simplesort.message.no_container"));
 						}
 						return 1;
 					}))
@@ -74,7 +74,7 @@ public class ContainerSortClient implements ClientModInitializer {
 						Screen screen = context.getSource().getClient().gui.screen();
 						String error = SortManager.tryUndo(screen);
 						if (error == null) {
-							context.getSource().sendFeedback(Component.translatable("containersort.message.undoing"));
+							context.getSource().sendFeedback(Component.translatable("simplesort.message.undoing"));
 						} else {
 							context.getSource().sendError(Component.literal(error));
 						}
@@ -82,12 +82,12 @@ public class ContainerSortClient implements ClientModInitializer {
 					}))
 					.then(ClientCommands.literal("reload").executes(context -> {
 						SortExecutor.abort("config reloaded");
-						ContainerSortConfig.load();
-						context.getSource().sendFeedback(Component.translatable("containersort.message.reloaded"));
+						SimpleSortConfig.load();
+						context.getSource().sendFeedback(Component.translatable("simplesort.message.reloaded"));
 						return 1;
 					})));
 		});
 
-		LOGGER.info("[ContainerSort] Initialised (client-side only)");
+		LOGGER.info("[SimpleSort] Initialised (client-side only)");
 	}
 }

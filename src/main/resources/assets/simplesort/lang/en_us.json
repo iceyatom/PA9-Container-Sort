@@ -1,9 +1,9 @@
 {
-	"key.containersort.sort": "Sort Open Container",
-	"containersort.button.label": "A-Z",
-	"containersort.button.tooltip": "Sort Items (A–Z)",
-	"containersort.message.sorting": "Sorting container…",
-	"containersort.message.undoing": "Restoring pre-sort arrangement…",
-	"containersort.message.reloaded": "ContainerSort config reloaded",
-	"containersort.message.no_container": "Open a supported container first"
+	"key.simplesort.sort": "Simple Sort: Sort Container (A–Z)",
+	"simplesort.button.label": "A-Z",
+	"simplesort.button.tooltip": "Simple Sort: Sort Items (A–Z)",
+	"simplesort.message.sorting": "Sorting container A–Z…",
+	"simplesort.message.undoing": "Restoring pre-sort arrangement…",
+	"simplesort.message.reloaded": "Simple Sort config reloaded",
+	"simplesort.message.no_container": "Open a supported container first"
 }

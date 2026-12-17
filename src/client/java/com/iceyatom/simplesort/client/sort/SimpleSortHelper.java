@@ -1,4 +1,4 @@
-package com.iceyatom.containersort.client.sort;
+package com.iceyatom.simplesort.client.sort;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -24,8 +24,8 @@ import java.util.Objects;
  * {@code key} is an opaque object with value-equality over
  * "same item + same components" (FR-10).
  */
-public final class ContainerSortHelper {
-	private ContainerSortHelper() {
+public final class SimpleSortHelper {
+	private SimpleSortHelper() {
 	}
 
 	/**
@@ -79,7 +79,7 @@ public final class ContainerSortHelper {
 			verify(sim, initial, target);
 			return new Plan(sim.clicks, List.copyOf(sim.slots));
 		} catch (IllegalStateException e) {
-			if (Boolean.getBoolean("containersort.plannerDebug")) {
+			if (Boolean.getBoolean("simplesort.plannerDebug")) {
 				e.printStackTrace();
 			}
 			return null;
@@ -109,7 +109,7 @@ public final class ContainerSortHelper {
 			verify(sim, current, target);
 			return new Plan(sim.clicks, List.copyOf(sim.slots));
 		} catch (IllegalStateException e) {
-			if (Boolean.getBoolean("containersort.plannerDebug")) {
+			if (Boolean.getBoolean("simplesort.plannerDebug")) {
 				e.printStackTrace();
 			}
 			return null;

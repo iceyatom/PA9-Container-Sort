@@ -1,4 +1,4 @@
-package com.iceyatom.containersort.client.mixin;
+package com.iceyatom.simplesort.client.mixin;
 
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -8,11 +8,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.iceyatom.containersort.client.ModConflicts;
-import com.iceyatom.containersort.client.config.ButtonPosition;
-import com.iceyatom.containersort.client.config.ContainerSortConfig;
-import com.iceyatom.containersort.client.sort.SortExecutor;
-import com.iceyatom.containersort.client.sort.SortManager;
+import com.iceyatom.simplesort.client.ModConflicts;
+import com.iceyatom.simplesort.client.config.ButtonPosition;
+import com.iceyatom.simplesort.client.config.SimpleSortConfig;
+import com.iceyatom.simplesort.client.sort.SortExecutor;
+import com.iceyatom.simplesort.client.sort.SortManager;
 
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -57,17 +57,17 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 	protected int imageWidth;
 
 	@Unique
-	private Button containersort$button;
+	private Button simplesort$button;
 
 	protected AbstractContainerScreenMixin(Component title) {
 		super(title);
 	}
 
 	@Inject(method = "init", at = @At("TAIL"))
-	private void containersort$addSortButton(CallbackInfo ci) {
-		containersort$button = null;
+	private void simplesort$addSortButton(CallbackInfo ci) {
+		simplesort$button = null;
 		AbstractContainerScreen<?> self = (AbstractContainerScreen<?>) (Object) this;
-		ContainerSortConfig cfg = ContainerSortConfig.get();
+		SimpleSortConfig cfg = SimpleSortConfig.get();
 		if (!SortManager.isSupportedScreen(self) || !cfg.enabled || !cfg.showButton
 				|| ModConflicts.buttonSuppressed()) {
 			return;
@@ -79,24 +79,24 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 				: this.leftPos + this.imageWidth - width - 6;
 		int y = this.topPos + 4;
 		Button button = Button.builder(
-						Component.translatable("containersort.button.label"),
+						Component.translatable("simplesort.button.label"),
 						pressed -> SortManager.trySort(self))
 				.bounds(x, y, width, height)
-				.tooltip(Tooltip.create(Component.translatable("containersort.button.tooltip")))
+				.tooltip(Tooltip.create(Component.translatable("simplesort.button.tooltip")))
 				.build();
-		containersort$button = this.addRenderableWidget(button);
-		containersort$refreshButton(self);
+		simplesort$button = this.addRenderableWidget(button);
+		simplesort$refreshButton(self);
 	}
 
 	@Inject(method = "containerTick", at = @At("HEAD"))
-	private void containersort$containerTick(CallbackInfo ci) {
-		if (containersort$button != null) {
-			containersort$refreshButton((AbstractContainerScreen<?>) (Object) this);
+	private void simplesort$containerTick(CallbackInfo ci) {
+		if (simplesort$button != null) {
+			simplesort$refreshButton((AbstractContainerScreen<?>) (Object) this);
 		}
 	}
 
 	@Inject(method = "removed", at = @At("HEAD"))
-	private void containersort$removed(CallbackInfo ci) {
+	private void simplesort$removed(CallbackInfo ci) {
 		AbstractContainerScreen<?> self = (AbstractContainerScreen<?>) (Object) this;
 		if (SortManager.isSupportedScreen(self)) {
 			SortExecutor.abortFor(self.getMenu(), "container screen closed");
@@ -104,11 +104,11 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 	}
 
 	@Unique
-	private void containersort$refreshButton(AbstractContainerScreen<?> self) {
-		ContainerSortConfig cfg = ContainerSortConfig.get();
-		containersort$button.visible = cfg.enabled && cfg.showButton
+	private void simplesort$refreshButton(AbstractContainerScreen<?> self) {
+		SimpleSortConfig cfg = SimpleSortConfig.get();
+		simplesort$button.visible = cfg.enabled && cfg.showButton
 				&& SortManager.containerSlotCount(self.getMenu()) >= cfg.minSlotThreshold
 				&& SortManager.occupiedSlotCount(self.getMenu()) >= 2;
-		containersort$button.active = !SortExecutor.isBusy();
+		simplesort$button.active = !SortExecutor.isBusy();
 	}
 }

@@ -1,26 +1,27 @@
 {
 	"schemaVersion": 1,
-	"id": "containersort",
+	"id": "simplesort",
 	"version": "${version}",
-	"name": "PA9 Container Sort",
-	"description": "One-click alphabetical sorting for chests, barrels, and shulker boxes.",
+	"name": "PA9 Simple Sort",
+	"description": "Simple one-click A-Z sorting for chests, barrels, ender chests and shulker boxes.",
 	"authors": [
 		"PersonalAtom9"
 	],
 	"contact": {
-		"homepage": "https://www.youtube.com/@PersonalAtom9"
+		"homepage": "https://www.youtube.com/@PersonalAtom9",
+		"sources": ""
 	},
 	"license": "MIT",
-	"icon": "icon.png",
+	"icon": "assets/simplesort/icon.png",
 	"environment": "client",
 	"entrypoints": {
 		"client": [
-			"com.iceyatom.containersort.client.ContainerSortClient"
+			"com.iceyatom.simplesort.client.SimpleSortClient"
 		]
 	},
 	"mixins": [
 		{
-			"config": "containersort.client.mixins.json",
+			"config": "simplesort.client.mixins.json",
 			"environment": "client"
 		}
 	],

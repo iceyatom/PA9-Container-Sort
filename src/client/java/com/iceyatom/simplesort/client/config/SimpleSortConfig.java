@@ -1,4 +1,4 @@
-package com.iceyatom.containersort.client.config;
+package com.iceyatom.simplesort.client.config;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -13,18 +13,20 @@ import org.slf4j.LoggerFactory;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * ContainerSort configuration, backed by {@code config/containersort.toml} (FR-19).
+ * Simple Sort configuration, backed by {@code config/simplesort.toml} (FR-19).
  *
  * <p>Only a flat {@code key = value} subset of TOML is used, so the file is parsed and
  * written by hand rather than pulling in a TOML library. The file is created with
  * defaults on first launch and can be reloaded at runtime with
- * {@code /containersort reload} (FR-20).
+ * {@code /simplesort reload} (FR-20).
  */
-public final class ContainerSortConfig {
-	private static final Logger LOGGER = LoggerFactory.getLogger("containersort");
-	private static final String FILE_NAME = "containersort.toml";
+public final class SimpleSortConfig {
+	private static final Logger LOGGER = LoggerFactory.getLogger("simplesort");
+	private static final String FILE_NAME = "simplesort.toml";
+	/** File name used before the rebrand from "Container Sort"; read once if the new file is missing. */
+	private static final String LEGACY_FILE_NAME = "containersort.toml";
 
-	private static ContainerSortConfig instance = new ContainerSortConfig();
+	private static SimpleSortConfig instance = new SimpleSortConfig();
 
 	/** Master toggle — disables all mod behaviour when false. */
 	public boolean enabled = true;
@@ -40,17 +42,17 @@ public final class ContainerSortConfig {
 	public int clickDelayMs = 50;
 	/** Suppress the button on any container type smaller than this slot count (FR-15). */
 	public int minSlotThreshold = 27;
-	/** Keep a pre-sort snapshot and allow {@code /containersort undo} (FR-16/FR-17). */
+	/** Keep a pre-sort snapshot and allow {@code /simplesort undo} (FR-16/FR-17). */
 	public boolean enableUndo = true;
 	/** Auto-disable the button when a conflicting sort mod is detected (NFR-10). */
 	public boolean respectOtherSortMods = true;
 	/** Write verbose sort-plan diagnostics to the Fabric log. Development use only. */
 	public boolean debugLogging = false;
 
-	private ContainerSortConfig() {
+	private SimpleSortConfig() {
 	}
 
-	public static ContainerSortConfig get() {
+	public static SimpleSortConfig get() {
 		return instance;
 	}
 
@@ -61,10 +63,18 @@ public final class ContainerSortConfig {
 	/** Loads the config from disk, creating the file with defaults if it does not exist. */
 	public static void load() {
 		Path path = configPath();
-		ContainerSortConfig cfg = new ContainerSortConfig();
-		if (Files.exists(path)) {
+		SimpleSortConfig cfg = new SimpleSortConfig();
+		Path source = path;
+		if (!Files.exists(path)) {
+			Path legacy = FabricLoader.getInstance().getConfigDir().resolve(LEGACY_FILE_NAME);
+			if (Files.exists(legacy)) {
+				LOGGER.info("[SimpleSort] Migrating settings from {} to {}", legacy.getFileName(), FILE_NAME);
+				source = legacy;
+			}
+		}
+		if (Files.exists(source)) {
 			try {
-				List<String> lines = Files.readAllLines(path, StandardCharsets.UTF_8);
+				List<String> lines = Files.readAllLines(source, StandardCharsets.UTF_8);
 				for (String raw : lines) {
 					String line = raw.trim();
 					if (line.isEmpty() || line.startsWith("#") || line.startsWith("[")) {
@@ -79,7 +89,7 @@ public final class ContainerSortConfig {
 					apply(cfg, key, value);
 				}
 			} catch (IOException e) {
-				LOGGER.warn("[ContainerSort] Failed to read {}; using defaults", path, e);
+				LOGGER.warn("[SimpleSort] Failed to read {}; using defaults", source, e);
 			}
 		}
 		cfg.clickDelayMs = Math.max(0, Math.min(250, cfg.clickDelayMs));
@@ -102,7 +112,7 @@ public final class ContainerSortConfig {
 		return close > 0 ? value.substring(1, close) : value.substring(1);
 	}
 
-	private static void apply(ContainerSortConfig cfg, String key, String value) {
+	private static void apply(SimpleSortConfig cfg, String key, String value) {
 		try {
 			switch (key) {
 				case "enabled" -> cfg.enabled = Boolean.parseBoolean(value);
@@ -115,10 +125,10 @@ public final class ContainerSortConfig {
 				case "enable_undo" -> cfg.enableUndo = Boolean.parseBoolean(value);
 				case "respect_other_sort_mods" -> cfg.respectOtherSortMods = Boolean.parseBoolean(value);
 				case "debug_logging" -> cfg.debugLogging = Boolean.parseBoolean(value);
-				default -> LOGGER.warn("[ContainerSort] Unknown config key '{}' ignored", key);
+				default -> LOGGER.warn("[SimpleSort] Unknown config key '{}' ignored", key);
 			}
 		} catch (IllegalArgumentException e) {
-			LOGGER.warn("[ContainerSort] Invalid value '{}' for config key '{}'; keeping default", value, key);
+			LOGGER.warn("[SimpleSort] Invalid value '{}' for config key '{}'; keeping default", value, key);
 		}
 	}
 
@@ -132,8 +142,8 @@ public final class ContainerSortConfig {
 	/** Writes the current values (with documentation comments) back to disk. */
 	public void save() {
 		String content = """
-				# ContainerSort configuration
-				# Reload in-game with: /containersort reload
+				# Simple Sort configuration
+				# Reload in-game with: /simplesort reload
 
 				# Master toggle - disables all mod behaviour when false.
 				enabled = %s
@@ -157,7 +167,7 @@ public final class ContainerSortConfig {
 				# Suppress the button on any supported container type smaller than this slot count.
 				min_slot_threshold = %d
 
-				# Keep a pre-sort snapshot and allow /containersort undo.
+				# Keep a pre-sort snapshot and allow /simplesort undo.
 				enable_undo = %s
 
 				# Auto-disable the button when a conflicting sort mod is detected.
@@ -171,7 +181,7 @@ public final class ContainerSortConfig {
 			Files.createDirectories(configPath().getParent());
 			Files.writeString(configPath(), content, StandardCharsets.UTF_8);
 		} catch (IOException e) {
-			LOGGER.warn("[ContainerSort] Failed to write {}", configPath(), e);
+			LOGGER.warn("[SimpleSort] Failed to write {}", configPath(), e);
 		}
 	}
 }

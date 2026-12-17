@@ -1,6 +1,6 @@
 {
 	"required": true,
-	"package": "com.iceyatom.containersort.client.mixin",
+	"package": "com.iceyatom.simplesort.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"AbstractContainerScreenMixin"

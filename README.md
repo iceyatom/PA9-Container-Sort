@@ -1,6 +1,6 @@
 # PA9 Simple Sort
 
-A **client-side Fabric mod** for **Minecraft Java Edition 26.3** that gives chests,
+A **client-side Fabric mod** for **Minecraft Java Edition 26.4** that gives chests,
 barrels, ender chests and shulker boxes a simple **one-click A–Z sort**. Works in
 single-player and on completely unmodded vanilla servers.
 
@@ -54,20 +54,20 @@ Example: a chest holding *Stone ×64, Apple ×5, Dirt ×32, Dirt ×20, Bread ×3
 
 | Item | Version |
 |---|---|
-| Minecraft | Java Edition 26.3 |
-| Fabric Loader | 0.19.5+ |
-| Fabric API | 0.160.7+26.3 or later for Minecraft 26.3 (in `.minecraft/mods/`) |
+| Minecraft | Java Edition 26.4 |
+| Fabric Loader | 0.20.1+ |
+| Fabric API | 0.169.4+26.4 or later for Minecraft 26.4 (in `.minecraft/mods/`) |
 | Java | 25 (bundled with the official launcher; JDK 25 needed for building) |
 | Mod Menu | optional — lists the mod with its icon and website link |
 
 ## Install
 
-1. Install Fabric Loader 0.19.5+ for Minecraft 26.3 via the [Fabric installer](https://fabricmc.net/use/installer/).
-2. Put **Fabric API 0.160.7+26.3** (or later for Minecraft 26.3) in `.minecraft/mods/`.
-3. Put **`simple-sort - 26.3 - 1.0.0.jar`** (from `build/libs/`) in the same folder.
+1. Install Fabric Loader 0.20.1+ for Minecraft 26.4 via the [Fabric installer](https://fabricmc.net/use/installer/).
+2. Put **Fabric API 0.169.4+26.4** (or later for Minecraft 26.4) in `.minecraft/mods/`.
+3. Put **`simple-sort - 26.4 - 1.0.0.jar`** (from `build/libs/`) in the same folder.
    If you used the old Container Sort jar, delete it.
 4. (Optional) add Mod Menu.
-5. Launch the `fabric-loader-26.3` profile.
+5. Launch the `fabric-loader-26.4` profile.
 
 Nothing needs to be installed server-side; the mod is safe to use on vanilla servers.
 
@@ -143,7 +143,7 @@ beats a kick. Use the mod on public servers at your own discretion.
 cd "PA9-Container-Sort"
 java -version        # must report 25
 gradlew.bat build    # Windows (./gradlew build on macOS/Linux)
-# Output: build/libs/simple-sort - 26.3 - 1.0.0.jar
+# Output: build/libs/simple-sort - 26.4 - 1.0.0.jar
 ```
 
 Minecraft 26.x ships unobfuscated, so the code uses official Mojang names and the build
@@ -154,7 +154,7 @@ sort planner. `gradlew runClient` launches a development client with the mod loa
 
 ```
 PA9-Container-Sort/
-├─ build.gradle / gradle.properties / settings.gradle   Fabric Loom build (MC 26.3, Java 25)
+├─ build.gradle / gradle.properties / settings.gradle   Fabric Loom build (MC 26.4, Java 25)
 ├─ src/main/resources/
 │  ├─ fabric.mod.json                                   Mod metadata (client-only environment)
 │  └─ assets/simplesort/

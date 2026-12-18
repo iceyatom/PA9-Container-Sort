@@ -79,7 +79,7 @@ java {
 }
 
 // Matches the naming convention used by the other PA9 mods:
-// "<name> - <minecraft_version> - <mod_version>.jar", e.g. "simple-sort - 26.3 - 1.0.0.jar".
+// "<name> - <minecraft_version> - <mod_version>.jar", e.g. "simple-sort - 26.4 - 1.0.0.jar".
 def outputBaseName = "${project.archives_base_name} - ${project.minecraft_version} - ${project.mod_version}"
 
 jar {

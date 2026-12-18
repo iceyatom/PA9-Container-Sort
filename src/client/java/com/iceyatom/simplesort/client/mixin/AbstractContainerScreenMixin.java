@@ -106,9 +106,9 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 	@Unique
 	private void simplesort$refreshButton(AbstractContainerScreen<?> self) {
 		SimpleSortConfig cfg = SimpleSortConfig.get();
-		simplesort$button.visible = cfg.enabled && cfg.showButton
+		simplesort$button.setVisible(cfg.enabled && cfg.showButton
 				&& SortManager.containerSlotCount(self.getMenu()) >= cfg.minSlotThreshold
-				&& SortManager.occupiedSlotCount(self.getMenu()) >= 2;
+				&& SortManager.occupiedSlotCount(self.getMenu()) >= 2);
 		simplesort$button.active = !SortExecutor.isBusy();
 	}
 }
